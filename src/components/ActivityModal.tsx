@@ -173,7 +173,11 @@ export default function ActivityModal({
             <X size={15} /><span>Cancelar</span>
           </button>
           <button
-            onClick={async () => { const files = await attach.uploadAll(); onSave(form, files); }}
+            onClick={async () => {
+              const files = await attach.uploadAll();
+              attach.reset([]);
+              onSave(form, files);
+            }}
             disabled={!isValid || saving}
             className="japan-btn-primary gap-2 disabled:opacity-40"
           >
@@ -279,7 +283,14 @@ export default function ActivityModal({
                 placeholder="Ej: Fushimi Inari"
                 className="japan-input"
                 autoFocus
-                onKeyDown={(e) => { if (e.key === 'Enter') attach.uploadAll().then((files) => onSave(form, files)); }}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter') {
+                    attach.uploadAll().then((files) => {
+                      attach.reset([]);
+                      onSave(form, files);
+                    });
+                  }
+                }}
               />
             </div>
             <div className="md:col-span-2">
