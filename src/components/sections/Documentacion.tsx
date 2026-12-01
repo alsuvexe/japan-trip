@@ -340,11 +340,21 @@ export default function Documentacion() {
                     </p>
                   )}
                   {attachments.length > 0 && (
-                    <div className="flex items-center gap-1.5 mt-2">
-                      <FileText size={11} style={{ color: '#0e7490' }} />
-                      <span className="text-[11px] font-semibold" style={{ color: '#0e7490' }}>
-                        {attachments.length} {attachments.length === 1 ? 'archivo' : 'archivos'}
-                      </span>
+                    <div className="flex flex-wrap items-center gap-1.5 mt-2">
+                      {attachments.map((att, i) => (
+                        <a
+                          key={`${att.url}-${i}`}
+                          href={att.url}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          onClick={(e) => e.stopPropagation()}
+                          className="inline-flex items-center gap-1 text-[11px] font-semibold bg-cyan-50 border border-cyan-200 rounded-md px-2 py-0.5 hover:bg-cyan-100 transition-colors"
+                          style={{ color: '#0e7490' }}
+                        >
+                          <FileText size={10} className="shrink-0" />
+                          <span className="max-w-[140px] truncate">{att.name}</span>
+                        </a>
+                      ))}
                     </div>
                   )}
                 </div>

@@ -99,12 +99,13 @@ export function AttachmentsEditor({ state }: { state: ActivityAttachmentsState }
           </span>
         )}
       </button>
+      {/* sr-only, not display:none: display:none inputs never open the file picker on iOS Safari */}
       <input
         ref={inputRef}
         type="file"
         multiple
         accept={ATTACH_ACCEPT}
-        className="hidden"
+        className="sr-only"
         onChange={(e) => {
           state.addFiles(e.target.files);
           if (inputRef.current) inputRef.current.value = '';
