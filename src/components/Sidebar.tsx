@@ -3,7 +3,7 @@ import { AnimatePresence, motion } from 'framer-motion';
 import {
   LayoutDashboard, MapPin, Hotel, UtensilsCrossed,
   Calendar, ClipboardList, Camera, Lightbulb, MoreHorizontal,
-  ChevronLeft, Share2, Link as LinkIcon,
+  ChevronLeft, Share2, Link as LinkIcon, FolderOpen,
 } from 'lucide-react';
 import type { TripTheme } from '../lib/TripContext';
 import { useReadOnly } from '../lib/ReadOnlyContext';
@@ -22,6 +22,7 @@ const menuItems = [
   { id: 'itinerario',    label: 'Itinerario',     icon: MapPin },
   { id: 'hoteles',       label: 'Hoteles',        icon: Hotel },
   { id: 'restaurantes',  label: 'Restaurantes',   icon: UtensilsCrossed },
+  { id: 'documentos',    label: 'Documentación',  icon: FolderOpen },
   { id: 'todos',         label: 'Tareas',         icon: ClipboardList },
   { id: 'calendario',    label: 'Calendario',     icon: Calendar },
   { id: 'sugerencias',   label: 'Sugerencias',    icon: Lightbulb },
@@ -36,6 +37,7 @@ const bottomNavPrimary = [
 ];
 
 const bottomSheetItems = [
+  { id: 'documentos',   label: 'Documentación', icon: FolderOpen },
   { id: 'todos',        label: 'Tareas',        icon: ClipboardList },
   { id: 'calendario',   label: 'Calendario',    icon: Calendar },
   { id: 'sugerencias',  label: 'Sugerencias',   icon: Lightbulb },

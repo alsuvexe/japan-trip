@@ -8,6 +8,7 @@ import CalendarioReservas from './components/sections/CalendarioReservas';
 import TodoList from './components/sections/TodoList';
 import TripAlbum from './components/sections/TripAlbum';
 import SugerenciasFamiliares from './components/sections/SugerenciasFamiliares';
+import Documentacion from './components/sections/Documentacion';
 import Dashboard from './components/Dashboard';
 import GenericTripView from './components/GenericTripView';
 import { TodoProvider } from './lib/TodoContext';
@@ -47,6 +48,8 @@ function JapanTripView() {
         return <TripAlbum />;
       case 'sugerencias':
         return <SugerenciasFamiliares />;
+      case 'documentos':
+        return <Documentacion />;
       default:
         return <Resumen onSectionChange={handleSectionChange} />;
     }
