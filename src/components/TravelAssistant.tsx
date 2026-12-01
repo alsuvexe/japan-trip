@@ -302,7 +302,7 @@ export default function TravelAssistant() {
             exit={{ scale: 0, opacity: 0 }}
             transition={{ type: 'spring', stiffness: 400, damping: 22 }}
             onClick={() => setIsOpen(true)}
-            className="fixed bottom-6 right-6 z-[9990] w-14 h-14 rounded-2xl flex items-center justify-center shadow-lg hover:shadow-xl transition-shadow group"
+            className="fixed bottom-[calc(env(safe-area-inset-bottom,0px)+5.5rem)] sm:bottom-6 right-4 sm:right-6 z-[9990] w-14 h-14 rounded-2xl flex items-center justify-center shadow-lg hover:shadow-xl transition-shadow group"
             style={{
               background: 'linear-gradient(135deg, #0e7490 0%, #0891b2 100%)',
               boxShadow: '0 6px 24px rgba(14,116,144,0.35)',
@@ -328,7 +328,7 @@ export default function TravelAssistant() {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 40, scale: 0.92 }}
             transition={{ type: 'spring', stiffness: 340, damping: 28 }}
-            className="fixed bottom-4 right-4 z-[9990] flex flex-col rounded-3xl overflow-hidden"
+            className="fixed bottom-[calc(env(safe-area-inset-bottom,0px)+5.5rem)] sm:bottom-6 right-4 sm:right-6 z-[9990] flex flex-col rounded-3xl overflow-hidden"
             style={{
               ...GLASS,
               width: 'min(400px, calc(100vw - 32px))',
