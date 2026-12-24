@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { motion } from 'framer-motion';
-import { MapPin, Calendar, ArrowRight, Plane, Archive, Plus, Globe, Camera, Share2, Link as LinkIcon } from 'lucide-react';
+import { MapPin, Calendar, ArrowRight, Plane, Archive, Plus, Globe, Camera, Share2, Link as LinkIcon, Settings } from 'lucide-react';
 import { useTrips, type Trip } from '../lib/TripContext';
 import { useReadOnly } from '../lib/ReadOnlyContext';
 import NewTripModal from './NewTripModal';
@@ -64,7 +64,7 @@ function statusBadge(status: Trip['status']) {
 
 const JAPAN_COVER = 'https://images.pexels.com/photos/20817306/pexels-photo-20817306.jpeg?auto=compress&cs=tinysrgb&h=650&w=940';
 
-function TripCard({ trip, onClick }: { trip: Trip; onClick: () => void }) {
+function TripCard({ trip, onClick, onConfigure }: { trip: Trip; onClick: () => void; onConfigure: () => void }) {
   const { updateTrip } = useTrips();
   const isReadOnly = useReadOnly();
   const days = dayCount(trip.startDate, trip.endDate);
@@ -115,13 +115,22 @@ function TripCard({ trip, onClick }: { trip: Trip; onClick: () => void }) {
         <div className="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-transparent" />
         <div className="absolute top-3 right-3 flex items-center gap-2">
           {!isReadOnly && (
-            <button
-              onClick={(e) => { e.stopPropagation(); setEditingCover(true); }}
-              className="w-7 h-7 rounded-lg flex items-center justify-center bg-black/30 hover:bg-black/50 text-white/80 hover:text-white transition-all opacity-0 group-hover:opacity-100"
-              title="Cambiar portada"
-            >
-              <Camera size={14} />
-            </button>
+            <>
+              <button
+                onClick={(e) => { e.stopPropagation(); onConfigure(); }}
+                className="w-7 h-7 rounded-lg flex items-center justify-center bg-black/30 hover:bg-black/50 text-white/80 hover:text-white transition-all opacity-0 group-hover:opacity-100"
+                title="Configurar viaje"
+              >
+                <Settings size={14} />
+              </button>
+              <button
+                onClick={(e) => { e.stopPropagation(); setEditingCover(true); }}
+                className="w-7 h-7 rounded-lg flex items-center justify-center bg-black/30 hover:bg-black/50 text-white/80 hover:text-white transition-all opacity-0 group-hover:opacity-100"
+                title="Cambiar portada"
+              >
+                <Camera size={14} />
+              </button>
+            </>
           )}
           {statusBadge(trip.status)}
         </div>
@@ -241,6 +250,7 @@ export default function Dashboard() {
   const { trips, setActiveTrip } = useTrips();
   const isReadOnly = useReadOnly();
   const [modalOpen, setModalOpen] = useState(false);
+  const [editingTrip, setEditingTrip] = useState<Trip | null>(null);
 
   const upcoming = trips.filter((t) => t.status === 'upcoming' || t.status === 'in_progress');
   const completed = trips.filter((t) => t.status === 'completed');
@@ -304,7 +314,7 @@ export default function Dashboard() {
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ delay: i * 0.1, duration: 0.4 }}
                 >
-                  <TripCard trip={trip} onClick={() => setActiveTrip(trip)} />
+                  <TripCard trip={trip} onClick={() => setActiveTrip(trip)} onConfigure={() => setEditingTrip(trip)} />
                 </motion.div>
               ))}
             </div>
@@ -325,7 +335,7 @@ export default function Dashboard() {
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ delay: i * 0.1, duration: 0.4 }}
                 >
-                  <TripCard trip={trip} onClick={() => setActiveTrip(trip)} />
+                  <TripCard trip={trip} onClick={() => setActiveTrip(trip)} onConfigure={() => setEditingTrip(trip)} />
                 </motion.div>
               ))}
             </div>
@@ -340,7 +350,12 @@ export default function Dashboard() {
         )}
       </div>
 
-      {!isReadOnly && <NewTripModal open={modalOpen} onClose={() => setModalOpen(false)} />}
+      {!isReadOnly && (
+        <>
+          <NewTripModal open={modalOpen} onClose={() => setModalOpen(false)} />
+          <NewTripModal open={!!editingTrip} editTrip={editingTrip} onClose={() => setEditingTrip(null)} />
+        </>
+      )}
     </div>
   );
 }

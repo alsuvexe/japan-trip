@@ -22,6 +22,9 @@ export interface Trip {
   status: 'upcoming' | 'in_progress' | 'completed';
   coverImage: string;
   theme: TripTheme;
+  backgroundImage?: string;
+  currencyConverterEnabled?: boolean;
+  targetCurrency?: string;
 }
 
 export interface TripActivity {
@@ -62,6 +65,9 @@ const JAPAN_TRIP: Trip = {
   cities: ['Osaka', 'Kioto', 'Tokio'],
   status: 'upcoming',
   coverImage: '/image.png',
+  backgroundImage: '/image.png',
+  currencyConverterEnabled: true,
+  targetCurrency: 'JPY',
   theme: {
     accentColor: '#be185d',
     accentGradient: 'linear-gradient(135deg, #0e7490 0%, #be185d 100%)',

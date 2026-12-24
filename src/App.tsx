@@ -56,12 +56,13 @@ function JapanTripView() {
   };
 
   const theme = activeTrip?.theme;
+  const tripBackground = activeTrip?.backgroundImage || theme?.bgImage || '/image.png';
 
   return (
     <div className="min-h-screen relative" style={{ backgroundColor: theme?.bgColor || '#8ab4cc' }}>
       <div
         className="fixed inset-0 bg-cover bg-center bg-no-repeat"
-        style={{ backgroundImage: `url('${theme?.bgImage || '/image.png'}')`, opacity: theme?.bgOpacity ?? 0.9 }}
+        style={{ backgroundImage: `url('${tripBackground}')`, opacity: theme?.bgOpacity ?? 0.9 }}
       />
       <div
         className="fixed inset-0 pointer-events-none"
@@ -96,10 +97,7 @@ function GenericTripDetailView() {
   return (
     <div className="min-h-screen relative" style={{ backgroundColor: theme?.bgColor || '#e2e8f0' }}>
       {activeTrip?.coverImage && (
-        <div
-          className="fixed inset-0 bg-cover bg-center bg-no-repeat"
-          style={{ backgroundImage: `url('${activeTrip.coverImage}')`, opacity: 0.15 }}
-        />
+      <div className="fixed inset-0 bg-cover bg-center bg-no-repeat" style={{ backgroundImage: `url('${activeTrip.backgroundImage || activeTrip.coverImage || ''}')`, opacity: 0.15 }} />
       )}
       <div
         className="fixed inset-0 pointer-events-none"

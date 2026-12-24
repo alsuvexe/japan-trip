@@ -1,15 +1,38 @@
-import { useState, type FormEvent } from 'react';
+import { useEffect, useState, type FormEvent } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { X, Plus, MapPin, ImageIcon } from 'lucide-react';
+import { X, Plus, MapPin, ImageIcon, ArrowRightLeft } from 'lucide-react';
 import { useTrips, type Trip } from '../lib/TripContext';
+
+const CURRENCY_OPTIONS: { code: string; label: string }[] = [
+  { code: 'JPY', label: 'JPY — Yen japonés' },
+  { code: 'GBP', label: 'GBP — Libra esterlina' },
+  { code: 'USD', label: 'USD — Dólar estadounidense' },
+  { code: 'CHF', label: 'CHF — Franco suizo' },
+  { code: 'CAD', label: 'CAD — Dólar canadiense' },
+  { code: 'AUD', label: 'AUD — Dólar australiano' },
+  { code: 'MXN', label: 'MXN — Peso mexicano' },
+  { code: 'BRL', label: 'BRL — Real brasileño' },
+  { code: 'THB', label: 'THB — Baht tailandés' },
+  { code: 'KRW', label: 'KRW — Won surcoreano' },
+  { code: 'TRY', label: 'TRY — Lira turca' },
+  { code: 'PLN', label: 'PLN — Złoty polaco' },
+  { code: 'SEK', label: 'SEK — Corona sueca' },
+  { code: 'NOK', label: 'NOK — Corona noruega' },
+  { code: 'DKK', label: 'DKK — Corona danesa' },
+  { code: 'CZK', label: 'CZK — Corona checa' },
+  { code: 'HUF', label: 'HUF — Forinto húngaro' },
+  { code: 'MAD', label: 'MAD — Dírham marroquí' },
+];
 
 interface NewTripModalProps {
   open: boolean;
   onClose: () => void;
+  editTrip?: Trip | null;
 }
 
-export default function NewTripModal({ open, onClose }: NewTripModalProps) {
-  const { addTrip } = useTrips();
+export default function NewTripModal({ open, onClose, editTrip = null }: NewTripModalProps) {
+  const { addTrip, updateTrip } = useTrips();
+  const isEdit = !!editTrip;
 
   const [title, setTitle] = useState('');
   const [destination, setDestination] = useState('');
@@ -18,18 +41,38 @@ export default function NewTripModal({ open, onClose }: NewTripModalProps) {
   const [cities, setCities] = useState<string[]>([]);
   const [cityInput, setCityInput] = useState('');
   const [coverImage, setCoverImage] = useState('');
+  const [backgroundImage, setBackgroundImage] = useState('');
   const [status, setStatus] = useState<Trip['status']>('upcoming');
+  const [converterEnabled, setConverterEnabled] = useState(false);
+  const [targetCurrency, setTargetCurrency] = useState('JPY');
 
-  const reset = () => {
-    setTitle('');
-    setDestination('');
-    setStartDate('');
-    setEndDate('');
-    setCities([]);
+  useEffect(() => {
+    if (!open) return;
+    if (editTrip) {
+      setTitle(editTrip.title);
+      setDestination(editTrip.destination);
+      setStartDate(editTrip.startDate);
+      setEndDate(editTrip.endDate);
+      setCities(editTrip.cities);
+      setCoverImage(editTrip.coverImage || '');
+      setBackgroundImage(editTrip.backgroundImage || '');
+      setStatus(editTrip.status);
+      setConverterEnabled(!!editTrip.currencyConverterEnabled);
+      setTargetCurrency(editTrip.targetCurrency || 'JPY');
+    } else {
+      setTitle('');
+      setDestination('');
+      setStartDate('');
+      setEndDate('');
+      setCities([]);
+      setCoverImage('');
+      setBackgroundImage('');
+      setStatus('upcoming');
+      setConverterEnabled(false);
+      setTargetCurrency('JPY');
+    }
     setCityInput('');
-    setCoverImage('');
-    setStatus('upcoming');
-  };
+  }, [open, editTrip]);
 
   const addCity = () => {
     const trimmed = cityInput.trim();
@@ -54,17 +97,25 @@ export default function NewTripModal({ open, onClose }: NewTripModalProps) {
     e.preventDefault();
     if (!title.trim() || !destination.trim() || !startDate || !endDate) return;
 
-    addTrip({
+    const data = {
       title: title.trim(),
       destination: destination.trim(),
       startDate,
       endDate,
       cities,
       coverImage: coverImage.trim(),
+      backgroundImage: backgroundImage.trim(),
       status,
-    });
+      currencyConverterEnabled: converterEnabled,
+      targetCurrency: converterEnabled ? targetCurrency : null,
+    };
 
-    reset();
+    if (isEdit) {
+      updateTrip(editTrip.id, data);
+    } else {
+      addTrip(data);
+    }
+
     onClose();
   };
 
@@ -103,7 +154,9 @@ export default function NewTripModal({ open, onClose }: NewTripModalProps) {
               onClick={(e) => e.stopPropagation()}
             >
               <div className="flex items-center justify-between px-6 py-4 border-b" style={{ borderColor: 'rgba(0,0,0,0.06)' }}>
-                <h2 className="text-lg font-bold" style={{ color: '#0f172a' }}>Nuevo Viaje</h2>
+                <h2 className="text-lg font-bold" style={{ color: '#0f172a' }}>
+                  {isEdit ? 'Configurar viaje' : 'Nuevo Viaje'}
+                </h2>
                 <button
                   onClick={onClose}
                   className="w-8 h-8 rounded-lg flex items-center justify-center hover:bg-slate-100 transition-colors"
@@ -234,6 +287,25 @@ export default function NewTripModal({ open, onClose }: NewTripModalProps) {
                 </div>
 
                 <div>
+                  <label className="block text-xs font-semibold mb-1.5" style={{ color: '#475569' }}>
+                    <span className="inline-flex items-center gap-1.5">
+                      <ImageIcon size={12} />
+                      URL de Imagen de Fondo (Opcional)
+                    </span>
+                  </label>
+                  <input
+                    type="url"
+                    value={backgroundImage}
+                    onChange={(e) => setBackgroundImage(e.target.value)}
+                    placeholder="https://images.unsplash.com/..."
+                    className="japan-input"
+                  />
+                  <p className="text-[11px] mt-1" style={{ color: '#94a3b8' }}>
+                    Fondo al entrar al viaje. Si se deja vacía se usará la portada o el fondo por defecto.
+                  </p>
+                </div>
+
+                <div>
                   <label className="block text-xs font-semibold mb-2" style={{ color: '#475569' }}>
                     Estado
                   </label>
@@ -263,6 +335,48 @@ export default function NewTripModal({ open, onClose }: NewTripModalProps) {
                   </div>
                 </div>
 
+                <div className="rounded-xl border p-4 space-y-3" style={{ borderColor: '#e2e8f0', background: 'rgba(14,116,144,0.03)' }}>
+                  <button
+                    type="button"
+                    onClick={() => setConverterEnabled(!converterEnabled)}
+                    className="w-full flex items-center justify-between gap-3"
+                  >
+                    <span className="flex items-center gap-2 text-sm font-semibold text-left" style={{ color: '#334155' }}>
+                      <ArrowRightLeft size={14} style={{ color: '#0e7490' }} />
+                      ¿Necesita conversor de moneda?
+                    </span>
+                    <span
+                      className="relative w-10 h-6 rounded-full transition-colors shrink-0"
+                      style={{ background: converterEnabled ? '#0e7490' : '#cbd5e1' }}
+                    >
+                      <span
+                        className="absolute top-0.5 left-0.5 w-5 h-5 rounded-full bg-white shadow transition-transform"
+                        style={{ transform: converterEnabled ? 'translateX(1rem)' : 'translateX(0)' }}
+                      />
+                    </span>
+                  </button>
+
+                  {converterEnabled && (
+                    <div>
+                      <label className="block text-xs font-semibold mb-1.5" style={{ color: '#475569' }}>
+                        Moneda destino
+                      </label>
+                      <select
+                        value={targetCurrency}
+                        onChange={(e) => setTargetCurrency(e.target.value)}
+                        className="japan-input"
+                      >
+                        {CURRENCY_OPTIONS.map((c) => (
+                          <option key={c.code} value={c.code}>{c.label}</option>
+                        ))}
+                      </select>
+                      <p className="text-[11px] mt-1" style={{ color: '#94a3b8' }}>
+                        El conversor EUR ↔ moneda aparecerá en el Resumen del viaje.
+                      </p>
+                    </div>
+                  )}
+                </div>
+
                 <div className="flex gap-3 pt-2">
                   <button
                     type="button"
@@ -277,7 +391,7 @@ export default function NewTripModal({ open, onClose }: NewTripModalProps) {
                     className="flex-1 px-4 py-2.5 rounded-xl text-sm font-bold shadow-sm transition-all hover:shadow-md"
                     style={{ background: '#0f172a', color: '#ffffff' }}
                   >
-                    Crear Viaje
+                    {isEdit ? 'Guardar cambios' : 'Crear Viaje'}
                   </button>
                 </div>
               </form>
