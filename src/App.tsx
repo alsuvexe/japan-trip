@@ -94,12 +94,13 @@ function GenericTripDetailView() {
   const [activeSection, setActiveSection] = useState('resumen');
   const theme = activeTrip?.theme;
   const tripBackground = activeTrip?.backgroundImage || activeTrip?.coverImage || '/image.png';
+  const bgOpacity = theme?.bgOpacity || 0.9;
 
   return (
-    <div className="min-h-screen relative" style={{ backgroundColor: theme?.bgColor || '#e2e8f0' }}>
+    <div className="min-h-screen relative" style={{ backgroundColor: theme?.bgColor || '#8ab4cc' }}>
       <div
         className="fixed inset-0 bg-cover bg-center bg-no-repeat"
-        style={{ backgroundImage: `url('${tripBackground}')`, opacity: 0.55 }}
+        style={{ backgroundImage: `url('${tripBackground}')`, opacity: bgOpacity }}
       />
       <div
         className="fixed inset-0 pointer-events-none"

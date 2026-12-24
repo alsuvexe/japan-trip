@@ -48,9 +48,9 @@ export interface TripReservation {
 const DEFAULT_THEME: TripTheme = {
   accentColor: '#0e7490',
   accentGradient: 'linear-gradient(135deg, #0e7490 0%, #0284c7 100%)',
-  bgColor: '#e2e8f0',
+  bgColor: '#8ab4cc',
   bgImage: '',
-  bgOpacity: 0,
+  bgOpacity: 0.9,
   sidebarActive: '#0e7490',
   sidebarActiveBg: 'rgba(14,116,144,0.07)',
   cardGlow: 'rgba(14, 116, 144, 0.08)',
