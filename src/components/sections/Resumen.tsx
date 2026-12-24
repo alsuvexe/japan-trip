@@ -8,6 +8,7 @@ import JapanMap, { CITIES, type CityConfig } from '../itinerario/JapanMap';
 import CityDetailPanel from '../itinerario/CityDetailPanel';
 import { WeatherWidgetCompact, type WeatherData } from '../itinerario/WeatherWidget';
 import { useTodos, PEOPLE, calcPersonPct, calcOverallProgress, isFullyDone, type Person } from '../../lib/TodoContext';
+import { useTrips } from '../../lib/TripContext';
 
 interface TripInfo {
   start_date: string;
@@ -115,6 +116,7 @@ const CITY_DESCRIPTIONS: Record<string, string> = {
 export default function Resumen({ onSectionChange }: ResumenProps) {
   const { todos } = useTodos();
   const { isAdmin } = useAdmin();
+  const { activeTrip } = useTrips();
   const [tripInfo, setTripInfo] = useState<TripInfo | null>(null);
   const [selectedCity, setSelectedCity] = useState<CityConfig | null>(null);
   const [weatherData, setWeatherData] = useState<Record<string, WeatherData>>({});
@@ -845,15 +847,17 @@ export default function Resumen({ onSectionChange }: ResumenProps) {
       <CityDetailPanel city={selectedCity} onClose={() => setSelectedCity(null)} />
 
       {/* ── FINANCIAL MODULE ── */}
-      <div>
-        <div className="flex items-center gap-2 mb-3">
-          <span className="text-xs font-bold uppercase tracking-widest" style={{ color: '#a0aec0' }}>
-            Yen · EUR/JPY
-          </span>
-          <div className="flex-1 h-px" style={{ background: 'rgba(0,0,0,0.07)' }} />
+      {activeTrip?.currencyConverterEnabled && activeTrip?.targetCurrency && (
+        <div>
+          <div className="flex items-center gap-2 mb-3">
+            <span className="text-xs font-bold uppercase tracking-widest" style={{ color: '#a0aec0' }}>
+              Divisa · EUR/{activeTrip.targetCurrency}
+            </span>
+            <div className="flex-1 h-px" style={{ background: 'rgba(0,0,0,0.07)' }} />
+          </div>
+          <FinancialWidget defaultFrom="EUR" defaultTo={activeTrip.targetCurrency} />
         </div>
-        <FinancialWidget />
-      </div>
+      )}
     </div>
   );
 }
