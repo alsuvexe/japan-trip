@@ -1,67 +1,12 @@
 import { useCallback, useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
 import { Plane, Clock, Timer, CheckCircle2, ChevronRight, Compass, MapPin } from 'lucide-react';
-import { MapContainer, TileLayer, Marker, Polyline, useMap } from 'react-leaflet';
-import L from 'leaflet';
 import { useTrips } from '../../lib/TripContext';
+import TripCitiesMap from '../TripCitiesMap';
+import FinancialWidget from '../FinancialWidget';
 
 interface GenericResumenProps {
   onSectionChange?: (section: string) => void;
-}
-
-const COUNTRY_COORDS: Record<string, [number, number]> = {
-  austria: [48.2082, 16.3738],
-  alemania: [52.52, 13.405],
-  italia: [41.9028, 12.4964],
-  francia: [48.8566, 2.3522],
-  españa: [40.4168, -3.7038],
-  portugal: [38.7223, -9.1393],
-  grecia: [37.9838, 23.7275],
-  japon: [35.6762, 139.6503],
-  mexico: [19.4326, -99.1332],
-  eeuu: [40.7128, -74.006],
-  usa: [40.7128, -74.006],
-  peru: [12.0464, -77.0428],
-  argentina: [34.6037, -58.3816],
-  colombia: [4.711, -74.0721],
-  chile: [-33.4489, -70.6693],
-  brasil: [-23.5505, -46.6333],
-  marruecos: [33.9716, -6.8498],
-  tailandia: [13.7563, 100.5018],
-  vietnam: [21.0278, 105.8342],
-  corea: [37.5665, 126.978],
-  turquia: [41.0082, 28.9784],
-  uk: [51.5074, -0.1278],
-  'reino unido': [51.5074, -0.1278],
-  suiza: [46.9481, 7.4474],
-  holanda: [52.3676, 4.9041],
-  belgica: [50.8503, 4.3517],
-  noruega: [59.9139, 10.7522],
-  suecia: [59.3293, 18.0686],
-  dinamarca: [55.6761, 12.5683],
-  islandia: [64.1466, -21.9426],
-  croacia: [45.815, 15.9819],
-  hungria: [47.4979, 19.0402],
-  'republica checa': [50.0755, 14.4378],
-  polonia: [52.2297, 21.0122],
-  irlanda: [53.3498, -6.2603],
-  escocia: [55.9533, -3.1883],
-  india: [28.6139, 77.209],
-  china: [39.9042, 116.4074],
-  australia: [-33.8688, 151.2093],
-  'nueva zelanda': [-41.2865, 174.7762],
-  canada: [45.4215, -75.6972],
-  cuba: [23.1136, -82.3666],
-  egypt: [30.0444, 31.2357],
-  egipto: [30.0444, 31.2357],
-};
-
-function getCountryCoords(destination: string): [number, number] {
-  const key = destination.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
-  for (const [name, coords] of Object.entries(COUNTRY_COORDS)) {
-    if (key.includes(name)) return coords;
-  }
-  return [48.2082, 16.3738];
 }
 
 function useCountdown(targetDate: string | null) {
@@ -109,22 +54,6 @@ const GLASS_CARD: React.CSSProperties = {
   boxShadow: '0 4px 20px rgba(0,0,0,0.10)',
 };
 
-function MapAutoCenter({ center, zoom }: { center: [number, number]; zoom: number }) {
-  const map = useMap();
-  useEffect(() => {
-    map.setView(center, zoom);
-  }, [map, center, zoom]);
-  return null;
-}
-
-function createCityIcon() {
-  return L.divIcon({
-    className: '',
-    html: `<div style="width:14px;height:14px;border-radius:50%;background:#0e7490;border:2px solid white;box-shadow:0 2px 6px rgba(0,0,0,0.3)"></div>`,
-    iconSize: [14, 14],
-    iconAnchor: [7, 7],
-  });
-}
 
 export default function GenericResumen({ onSectionChange }: GenericResumenProps) {
   const { activeTrip, activities } = useTrips();
@@ -137,8 +66,6 @@ export default function GenericResumen({ onSectionChange }: GenericResumenProps)
   const dateRange = `${fmtDateShort(activeTrip.startDate)} – ${fmtDateShort(activeTrip.endDate)}`;
   const monthYear = fmtMonthYear(activeTrip.startDate);
 
-  const mapCenter = getCountryCoords(activeTrip.destination);
-  const hasMultipleCities = activeTrip.cities.length > 1;
 
   const nextActivity = tripActivities.length > 0
     ? tripActivities.sort((a, b) => `${a.date}${a.time}`.localeCompare(`${b.date}${b.time}`))[0]
@@ -340,25 +267,7 @@ export default function GenericResumen({ onSectionChange }: GenericResumenProps)
           className="relative rounded-2xl overflow-hidden"
           style={{ ...GLASS_CARD, boxShadow: '0 8px 40px rgba(0,0,0,0.12), inset 0 1px 0 rgba(255,255,255,0.9)' }}
         >
-          <div className="h-64 sm:h-80">
-            <MapContainer
-              center={mapCenter}
-              zoom={hasMultipleCities ? 6 : 10}
-              scrollWheelZoom={false}
-              style={{ height: '100%', width: '100%', borderRadius: '1rem' }}
-              attributionControl={false}
-            >
-              <TileLayer url="https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png" />
-              <MapAutoCenter center={mapCenter} zoom={hasMultipleCities ? 6 : 10} />
-              <Marker position={mapCenter} icon={createCityIcon()} />
-              {hasMultipleCities && (
-                <Polyline
-                  positions={[mapCenter, mapCenter]}
-                  pathOptions={{ color: '#0e7490', weight: 2, dashArray: '6 4', opacity: 0.6 }}
-                />
-              )}
-            </MapContainer>
-          </div>
+          <TripCitiesMap cities={activeTrip.cities} destination={activeTrip.destination} />
         </div>
       </div>
 
@@ -401,6 +310,19 @@ export default function GenericResumen({ onSectionChange }: GenericResumenProps)
               </div>
             </motion.button>
           ))}
+        </div>
+      )}
+
+      {/* FINANCIAL MODULE */}
+      {activeTrip.currencyConverterEnabled && activeTrip.targetCurrency && (
+        <div>
+          <div className="flex items-center gap-2 mb-3">
+            <span className="text-xs font-bold uppercase tracking-widest" style={{ color: '#a0aec0' }}>
+              Divisa · EUR/{activeTrip.targetCurrency}
+            </span>
+            <div className="flex-1 h-px" style={{ background: 'rgba(0,0,0,0.07)' }} />
+          </div>
+          <FinancialWidget defaultFrom="EUR" defaultTo={activeTrip.targetCurrency} />
         </div>
       )}
     </div>
